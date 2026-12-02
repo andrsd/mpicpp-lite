@@ -77,6 +77,7 @@ TEST(MPITest, iduplicate_with_info)
     Info info;
     info.set("key1", "val1");
 
+#if (MPI_VERSION >= 4)
     auto [dup, req] = comm.iduplicate(info);
 
     wait(req);
@@ -84,6 +85,9 @@ TEST(MPITest, iduplicate_with_info)
     EXPECT_EQ(comm.size(), dup.size());
     EXPECT_TRUE(dup.is_valid());
     dup.free();
+#else
+    EXPECT_THROW(comm.iduplicate(info), std::runtime_error);
+#endif
 }
 
 TEST(MPITest, status_cancel)
@@ -127,6 +131,7 @@ TEST(MPITest, send_recv_api)
 TEST(MPITest, isend_recv_api)
 {
     Communicator comm;
+#if (MPI_VERSION >= 4)
     if (comm.size() < 2)
         return;
 
@@ -145,6 +150,12 @@ TEST(MPITest, isend_recv_api)
         wait(req);
         EXPECT_EQ(val_recv, 789);
     }
+#else
+    Tag send_tag(300), recv_tag(400);
+    int val_send = 789;
+    int val_recv = 0;
+    EXPECT_THROW(comm.isend_recv(0, send_tag, val_send, 0, recv_tag, val_recv), std::runtime_error);
+#endif
 }
 
 TEST(MPITest, get_version)
