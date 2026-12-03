@@ -88,5 +88,7 @@ TEST(InfoTest, hw_resource_info)
 #if (MPI_VERSION >= 4)
     auto info = hw_resource_info();
     EXPECT_TRUE(info.is_valid());
+#else
+    EXPECT_THROW(hw_resource_info(), std::runtime_error);
 #endif
 }

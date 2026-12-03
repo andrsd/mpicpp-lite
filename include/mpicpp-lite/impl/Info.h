@@ -108,6 +108,7 @@ Info::set(const std::string & key, const std::string & value)
 inline std::optional<std::string>
 Info::get(const char * key) const
 {
+#if (MPI_VERSION >= 4)
     int len = 0;
     int flag = 0;
     MPI_CHECK(MPI_Info_get_string(this->info_, key, &len, NULL, &flag));
@@ -115,9 +116,21 @@ Info::get(const char * key) const
         return std::nullopt;
     else {
         std::string val(len - 1, '\0');
-        MPI_CHECK(MPI_Info_get_string(this->info_, key, &len, &val[0], &flag));
+        MPI_CHECK(MPI_Info_get_string(this->info_, key, &len, val.data(), &flag));
         return val;
     }
+#else
+    int valuelen = 0;
+    int flag = 0;
+    MPI_CHECK(MPI_Info_get_valuelen(this->info_, key, &valuelen, &flag));
+    if (flag == 0)
+        return std::nullopt;
+    else {
+        std::vector<char> val(valuelen + 1, '\0');
+        MPI_CHECK(MPI_Info_get(this->info_, key, valuelen + 1, val.data(), &flag));
+        return std::string(val.data(), valuelen);
+    }
+#endif
 }
 
 inline std::optional<std::string>

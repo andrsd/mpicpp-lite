@@ -10,6 +10,7 @@
 #include <cassert>
 #include <concepts>
 #include <optional>
+#include <stdexcept>
 #include "Datatype.h"
 #include "Status.h"
 #include "Request.h"
@@ -1127,13 +1128,17 @@ Communicator::iduplicate() const
 }
 
 inline std::pair<Communicator, Request>
-Communicator::iduplicate(const Info & info) const
+Communicator::iduplicate([[maybe_unused]] const Info & info) const
 {
+#if (MPI_VERSION >= 4)
     Communicator new_comm;
     Request request;
     MPI_CHECK_SELF(
         MPI_Comm_idup_with_info(this->comm_, info.native(), &new_comm.comm_, &request.native()));
     return { new_comm, request };
+#else
+    throw std::runtime_error("Communicator::iduplicate(info) is available from MPI 4+");
+#endif
 }
 
 inline Group
@@ -1364,15 +1369,16 @@ Communicator::isend_recv(int dest,
 
 template <typename TSend, typename TRecv>
 inline Request
-Communicator::isend_recv(int dest,
-                         Tag send_tag,
-                         const TSend * send_values,
-                         int send_count,
-                         int source,
-                         Tag recv_tag,
-                         TRecv * recv_values,
-                         int recv_count) const
+Communicator::isend_recv([[maybe_unused]] int dest,
+                         [[maybe_unused]] Tag send_tag,
+                         [[maybe_unused]] const TSend * send_values,
+                         [[maybe_unused]] int send_count,
+                         [[maybe_unused]] int source,
+                         [[maybe_unused]] Tag recv_tag,
+                         [[maybe_unused]] TRecv * recv_values,
+                         [[maybe_unused]] int recv_count) const
 {
+#if (MPI_VERSION >= 4)
     Request request;
     MPI_CHECK_SELF(MPI_Isendrecv(const_cast<TSend *>(send_values),
                                  send_count,
@@ -1387,6 +1393,9 @@ Communicator::isend_recv(int dest,
                                  this->comm_,
                                  &request.native()));
     return request;
+#else
+    throw std::runtime_error("Communicator::isend_recv() is available from MPI 4+");
+#endif
 }
 
 inline std::optional<Status>
