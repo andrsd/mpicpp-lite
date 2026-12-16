@@ -204,12 +204,12 @@ Info::env()
 inline Info
 hw_resource_info()
 {
-#if (MPI_VERSION >= 4)
+#if (MPI_VERSION > 4) || (MPI_VERSION == 4 && MPI_SUBVERSION >= 1)
     MPI_Info hw_info;
     MPI_CHECK(MPI_Get_hw_resource_info(&hw_info));
     return Info(hw_info);
 #else
-    throw std::runtime_error("hw_resource_info() is available from MPI 4+");
+    throw std::runtime_error("hw_resource_info() is available from MPI 4.1+");
 #endif
 }
 

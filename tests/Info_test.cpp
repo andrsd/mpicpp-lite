@@ -85,7 +85,7 @@ TEST(InfoTest, get_env)
 
 TEST(InfoTest, hw_resource_info)
 {
-#if (MPI_VERSION >= 4)
+#if (MPI_VERSION > 4) || (MPI_VERSION == 4 && MPI_SUBVERSION >= 1)
     auto info = hw_resource_info();
     EXPECT_TRUE(info.is_valid());
 #else
