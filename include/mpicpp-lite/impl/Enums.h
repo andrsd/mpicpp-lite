@@ -16,6 +16,8 @@ enum class CommType {
 #if MPI_VERSION >= 4
     ///
     HW_GUIDED = MPI_COMM_TYPE_HW_GUIDED,
+#endif
+#if (MPI_VERSION > 4) || (MPI_VERSION == 4 && MPI_SUBVERSION >= 1)
     ///
     RESOURCE_GUIDED = MPI_COMM_TYPE_RESOURCE_GUIDED,
 #endif
