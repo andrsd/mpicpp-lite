@@ -40,7 +40,7 @@ jobs:
             -DMPICPP_LITE_CODE_COVERAGE=YES \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=on
 
-      - uses: cpp-linter/cpp-linter-action@v2
+      - uses: cpp-linter/cpp-linter-action@v3
         with:
           style: file
           tidy-checks: ""
